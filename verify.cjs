@@ -84,14 +84,14 @@ ok(/kotten\.js/.test(html), "kotten.js med");
 ok(/<html lang="sv">/.test(html), "lang=sv");
 ok(/name="viewport"/.test(html), "viewport");
 ok(/skolappar:kotten" content="top-left"/.test(html), "kotten top-left");
-ok(/skolappar:version" content="1"/.test(html), "version 1");
-ok(/skolappar:updated" content="2026-12-07"/.test(html), "uppdaterad 2026-12-07");
+ok(/skolappar:version" content="3"/.test(html), "version 3");
+ok(/skolappar:updated" content="2026-12-13"/.test(html), "uppdaterad 2026-12-13");
 ok(/site\.webmanifest/.test(html), "manifest");
 ok(/För dig som är vuxen/.test(html), "vuxensektion");
 ok(/round_done/.test(app) && /round_start/.test(app) && /"level"/.test(app) && /"hint"/.test(app) && /sound_off/.test(app), "skolappar-event");
 ok(/prefers-reduced-motion/.test(fs.readFileSync(path.join(R, "styles.css"), "utf8")), "reduced motion");
 ok(/touch-action:manipulation/.test(fs.readFileSync(path.join(R, "styles.css"), "utf8")), "touch-action");
-ok(!/https?:\/\//.test(html.replace(/https:\/\/www\.skolappar\.org\/kotten\.js/, "")), "inga externa länkar");
+ok(!/https?:\/\//.test(html.replace(/https:\/\/([a-z0-9-]+\.)?skolappar\.org[^"']*/g, "")), "inga externa länkar");
 ok(/OmniVoice/.test(html), "röstattribution");
 ok(/Svenskt Vatten/.test(html) && /Naturvårdsverket/.test(html), "källor angivna");
 

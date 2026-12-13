@@ -41,15 +41,18 @@
       if (i > 0) s += '<path d="M' + (x - gap + 3) + ' ' + (y + h / 2) + ' h12" stroke="#2b6a8f" stroke-width="4" marker-end="url(#pil)"/>';
       if (t) {
         s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="14" fill="#fffdf7" stroke="#2b6a8f" stroke-width="3"/>';
-        s += '<text x="' + (x + bw / 2) + '" y="' + (y + h / 2 + 7) + '" text-anchor="middle" font-size="' + (bw > 120 ? 19 : 16) + '" fill="#243038" font-family="Verdana,sans-serif">' + t + "</text>";
+        const fs = Math.min(bw > 120 ? 21 : 17, Math.floor((bw - 16) / (t.length * 0.64)));   // Verdana is wide: the word must fit its box
+        s += '<text x="' + (x + bw / 2) + '" y="' + (y + h / 2 + 7) + '" text-anchor="middle" font-size="' + fs + '" fill="#243038" font-family="Verdana,sans-serif">' + t + "</text>";
       } else {
         s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="14" fill="#fdf3d6" stroke="#e8b53a" stroke-width="4" stroke-dasharray="10 8"/>';
         s += '<text x="' + (x + bw / 2) + '" y="' + (y + h / 2 + 14) + '" text-anchor="middle" font-size="40" fill="#b8860b">?</text>';
       }
       x += bw + gap;
     });
-    s += '<text x="300" y="255" text-anchor="middle" font-size="18" fill="#5b6b75" font-family="Verdana,sans-serif">Sjövatten in → dricksvatten ut</text>';
-    return svg('<defs><marker id="pil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2b6a8f"/></marker></defs>' + s);
+    s += '<text x="300" y="250" text-anchor="middle" font-size="18" fill="#5b6b75" font-family="Verdana,sans-serif">Sjövatten in → dricksvatten ut</text>';
+    // a viewBox around the chain only, so it is as large as the screen allows (a phone is narrow)
+    const x0 = Math.min((600 - tot) / 2, 120) - 10, w0 = 600 - 2 * x0;
+    return svg('<defs><marker id="pil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2b6a8f"/></marker></defs>' + s).replace('viewBox="0 0 600 320"', 'viewBox="' + x0 + ' 96 ' + w0 + ' 168"');
   }
 
   function glas(ton, extra) {
@@ -147,7 +150,10 @@
   function ritaKort() {
     const u = nu();
     elKort.innerHTML = "";
-    u.kort.forEach((text, i) => {
+    // the cards in a new order each time: the right one is first in data.js
+    const ordning = u.kort.map((text, i) => [text, i]);
+    for (let j = ordning.length - 1; j > 0; j--) { const k = Math.floor(Math.random() * (j + 1)); [ordning[j], ordning[k]] = [ordning[k], ordning[j]]; }
+    ordning.forEach(([text, i]) => {
       const b = document.createElement("button");
       b.className = "kort";
       b.dataset.i = i;
